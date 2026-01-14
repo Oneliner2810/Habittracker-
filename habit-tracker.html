@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15-Day Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Graph Section */
+        .graph-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .graph-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #00d9ff;
+        }
+
+        .graph-container {
+            position: relative;
+            height: 200px;
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-left: 40px;
+            margin-bottom: 30px;
+        }
+
+        .y-axis {
+            position: absolute;
+            left: -40px;
+            top: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .x-axis {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .graph-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .graph-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .graph-grid-line {
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 1;
+        }
+
+        /* Add Habit Section */
+        .add-habit-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .add-habit-section input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-habit-section input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .add-habit-section input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        .add-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Habits Table */
+        .habits-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+
+        .habits-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .habits-table th {
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .habits-table th:first-child {
+            text-align: left;
+            min-width: 150px;
+        }
+
+        .habits-table td {
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .habits-table td:first-child {
+            text-align: left;
+        }
+
+        .habit-row {
+            transition: background 0.3s ease;
+        }
+
+        .habit-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .habit-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .habit-name span {
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 71, 87, 0.4);
+        }
+
+        .day-checkbox {
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            font-size: 1rem;
+        }
+
+        .day-checkbox:hover {
+            border-color: #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .day-checkbox.completed {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            border-color: transparent;
+            color: #1a1a2e;
+        }
+
+        .progress-cell {
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 5px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .habits-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 15-Day Habit Tracker</h1>
+
+        <!-- Graph Section -->
+        <div class="graph-section">
+            <div class="graph-title">📈 Daily Completion Progress</div>
+            <div class="graph-container">
+                <div class="y-axis">
+                    <span>100%</span>
+                    <span>75%</span>
+                    <span>50%</span>
+                    <span>25%</span>
+                    <span>0%</span>
+                </div>
+                <div class="graph-line">
+                    <svg id="lineGraph" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <!-- Grid lines -->
+                        <line class="graph-grid-line" x1="0" y1="25" x2="100" y2="25"/>
+                        <line class="graph-grid-line" x1="0" y1="50" x2="100" y2="50"/>
+                        <line class="graph-grid-line" x1="0" y1="75" x2="100" y2="75"/>
+                        <!-- Data line -->
+                        <polyline id="dataLine" fill="none" stroke="url(#gradient)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Gradient fill -->
+                        <polygon id="dataFill" fill="url(#fillGradient)" opacity="0.3"/>
+                        <!-- Gradient definitions -->
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#00d9ff"/>
+                                <stop offset="100%" stop-color="#00ff88"/>
+                            </linearGradient>
+                            <linearGradient id="fillGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#00d9ff" stop-opacity="0.5"/>
+                                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Data points -->
+                        <g id="dataPoints"></g>
+                    </svg>
+                </div>
+            </div>
+            <div class="x-axis" id="xAxis"></div>
+        </div>
+
+        <!-- Add Habit Section -->
+        <div class="add-habit-section">
+            <input type="text" id="habitInput" placeholder="Enter a new habit..." onkeypress="handleKeyPress(event)">
+            <button class="add-btn" onclick="addHabit()">+ Add Habit</button>
+        </div>
+
+        <!-- Habits Table -->
+        <div class="habits-container">
+            <table class="habits-table">
+                <thead>
+                    <tr>
+                        <th>Habit</th>
+                        <th id="dayHeaders"></th>
+                        <th>Progress</th>
+                    </tr>
+                </thead>
+                <tbody id="habitsBody">
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p>No habits yet. Add your first habit above! 🚀</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-value" id="totalHabits">0</div>
+                <div class="stat-label">Total Habits</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalCompleted">0</div>
+                <div class="stat-label">Tasks Completed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="overallProgress">0%</div>
+                <div class="stat-label">Overall Progress</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize habits data
+        let habits = [
+            { id: 1, name: "Exercise 💪", days: Array(15).fill(false) },
+            { id: 2, name: "Read 📚", days: Array(15).fill(false) },
+            { id: 3, name: "Meditate 🧘", days: Array(15).fill(false) }
+        ];
+
+        let nextId = 4;
+
+        // Initialize the app
+        function init() {
+            renderDayHeaders();
+            renderXAxis();
+            renderHabits();
+            updateGraph();
+            updateStats();
+        }
+
+        // Render day headers
+        function renderDayHeaders() {
+            const headerRow = document.querySelector('thead tr');
+            // Clear existing day headers
+            while (headerRow.children.length > 2) {
+                headerRow.removeChild(headerRow.children[1]);
+            }
+            
+            for (let i = 1; i <= 15; i++) {
+                const th = document.createElement('th');
+                th.textContent = `D${i}`;
+                headerRow.insertBefore(th, headerRow.lastElementChild);
+            }
+        }
+
+        // Render X-axis labels
+        function renderXAxis() {
+            const xAxis = document.getElementById('xAxis');
+            xAxis.innerHTML = '';
+            for (let i = 1; i <= 15; i++) {
+                const span = document.createElement('span');
+                span.textContent = `Day ${i}`;
+                xAxis.appendChild(span);
+            }
+        }
+
+        // Render habits table
+        function renderHabits() {
+            const tbody = document.getElementById('habitsBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            tbody.innerHTML = '';
+            
+            if (habits.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            habits.forEach(habit => {
+                const tr = document.createElement('tr');
+                tr.className = 'habit-row';
+                
+                // Habit name cell
+                const nameTd = document.createElement('td');
+                nameTd.innerHTML = `
+                    <div class="habit-name">
+                        <button class="delete-btn" onclick="deleteHabit(${habit.id})">×</button>
+                        <span>${habit.name}</span>
+                    </div>
+                `;
+                tr.appendChild(nameTd);
+                
+                // Day checkboxes
+                for (let i = 0; i < 15; i++) {
+                    const td = document.createElement('td');
+                    const btn = document.createElement('button');
+                    btn.className = `day-checkbox ${habit.days[i] ? 'completed' : ''}`;
+                    btn.innerHTML = habit.days[i] ? '✓' : '';
+                    btn.onclick = () => toggleDay(habit.id, i);
+                    td.appendChild(btn);
+                    tr.appendChild(td);
+                }
+                
+                // Progress cell
+                const progressTd = document.createElement('td');
+                progressTd.className = 'progress-cell';
+                const completed = habit.days.filter(d => d).length;
+                const percentage = Math.round((completed / 15) * 100);
+                progressTd.textContent = `${percentage}%`;
+                tr.appendChild(progressTd);
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Toggle day completion
+        function toggleDay(habitId, dayIndex) {
+            const habit = habits.find(h => h.id === habitId);
+            if (habit) {
+                habit.days[dayIndex] = !habit.days[dayIndex];
+                renderHabits();
+                updateGraph();
+                updateStats();
+            }
+        }
+
+        // Add new habit
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const name = input.value.trim();
+            
+            if (name) {
+                habits.push({
+                    id: nextId++,
+                    name: name,
+                    days: Array(15).fill(false)
+                });
+                input.value = '';
+                renderHabits();
+                updateGraph();
+                updateStats();
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addHabit();
+            }
+        }
+
+        // Delete habit
+        function deleteHabit(habitId) {
+            habits = habits.filter(h => h.id !== habitId);
+            renderHabits();
+            updateGraph();
+            updateStats();
+        }
+
+        // Update the line graph
+        function updateGraph() {
+            const dataLine = document.getElementById('dataLine');
+            const dataFill = document.getElementById('dataFill');
+            const dataPoints = document.getElementById('dataPoints');
+            
+            if (habits.length === 0) {
+                dataLine.setAttribute('points', '');
+                dataFill.setAttribute('points', '');
+                dataPoints.innerHTML = '';
+                return;
+            }
+            
+            // Calculate completion percentage for each day
+            const dayPercentages = [];
+            for (let day = 0; day < 15; day++) {
+                const completedCount = habits.filter(h => h.days[day]).length;
+                const percentage = (completedCount / habits.length) * 100;
+                dayPercentages.push(percentage);
+            }
+            
+            // Generate points for the line
+            const points = dayPercentages.map((percentage, index) => {
+                const x = (index / 14) * 100;
+                const y = 100 - percentage; // Invert because SVG y-axis is top-down
+                return `${x},${y}`;
+            }).join(' ');
+            
+            dataLine.setAttribute('points', points);
+            
+            // Generate fill polygon
+            const fillPoints = `0,100 ${points} 100,100`;
+            dataFill.setAttribute('points', fillPoints);
+            
+            // Add data points
+            dataPoints.innerHTML = '';
+            dayPercentages.forEach((percentage, index) => {
+                const x = (index / 14) * 100;
+                const y = 100 - percentage;
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', '1.5');
+                circle.setAttribute('fill', '#00ff88');
+                circle.setAttribute('stroke', '#fff');
+                circle.setAttribute('stroke-width', '0.3');
+                
+                dataPoints.appendChild(circle);
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalHabitsEl = document.getElementById('totalHabits');
+            const totalCompletedEl = document.getElementById('totalCompleted');
+            const overallProgressEl = document.getElementById('overallProgress');
+            
+            const totalHabits = habits.length;
+            const totalCompleted = habits.reduce((sum, h) => sum + h.days.filter(d => d).length, 0);
+            const totalPossible = totalHabits * 15;
+            const overallProgress = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+            
+            totalHabitsEl.textContent = totalHabits;
+            totalCompletedEl.textContent = totalCompleted;
+            overallProgressEl.textContent = `${overallProgress}%`;
+        }
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
